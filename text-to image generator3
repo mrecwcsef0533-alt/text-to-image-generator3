@@ -1,0 +1,23 @@
+import torch
+from diffusers import StableDiffusionInpaintPipeline 
+from PIL import Image
+import matplotlib.pyplot as plt
+
+
+if torch.cuda.is_available():
+    torch.cuda.empty_cache()
+
+pipe=StableDiffusionInpaintPipeline.from_pretrained("runwayml/stable-diffusion-inpainting", torch_dtype=torch.float16)
+pipe.to("cuda")
+pipe.enable_model_cpu_offload() 
+
+
+image=Image.open("radha.jpg").convert("RGB") 
+mask_image=Image.open("krishna.jpg").convert("L") 
+
+prompt="Edit the colour of radha"
+result=pipe(prompt, image=image, mask_image=mask_image).images[0] 
+plt.figure(figsize=(7,5))
+plt.axis("off")
+plt.imshow(result)
+plt.show()
